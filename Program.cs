@@ -34,7 +34,7 @@ namespace Museum
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowExpositionTable();
                         Pause();
                         break;
                     case "0":
@@ -87,6 +87,63 @@ namespace Museum
                 double restoration = Math.Sqrt(x) * 0.35;     // нелінійний резерв на реставрацію
                 Console.WriteLine($"{x,15:F2}{insurance,15:F3}{restoration,15:F3}");
             }
+        }
+        static void ShowExpositionTable()
+        {
+            Console.Write("Введіть кількість розділів експозиції (рядків): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
+            {
+                Console.WriteLine("Помилка: кількість рядків має бути додатним цілим числом.");
+                return;
+            }
+
+            Console.Write("Введіть кількість днів огляду (стовпців): ");
+            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
+            {
+                Console.WriteLine("Помилка: кількість стовпців має бути додатним цілим числом.");
+                return;
+            }
+
+            Console.WriteLine("\nКількість оглянутих експонатів за розділами та днями:");
+
+            int[] colTotals = new int[cols];
+            int grandTotal = 0;
+
+            // Шапка таблиці
+            Console.Write($"{"Розділ \\ День",-15}");
+            for (int c = 1; c <= cols; c++)
+            {
+                Console.Write($"{"День " + c,8}");
+            }
+            Console.WriteLine($"{"Разом",10}");
+            Console.WriteLine(new string('-', 15 + cols * 8 + 10));
+
+            // Рядки таблиці
+            for (int r = 1; r <= rows; r++)
+            {
+                int rowSum = 0;
+                Console.Write($"{"Розділ " + r,-15}");
+
+                for (int c = 1; c <= cols; c++)
+                {
+                    int exhibits = (r * 3 + c * 2) % 9 + 1;
+                    rowSum += exhibits;
+                    colTotals[c - 1] += exhibits;
+                    Console.Write($"{exhibits,8}");
+                }
+
+                grandTotal += rowSum;
+                Console.WriteLine($"{rowSum,10}");
+            }
+
+            // Нижній рядок підсумків
+            Console.WriteLine(new string('-', 15 + cols * 8 + 10));
+            Console.Write($"{"Разом",-15}");
+            for (int c = 0; c < cols; c++)
+            {
+                Console.Write($"{colTotals[c],8}");
+            }
+            Console.WriteLine($"{grandTotal,10}");
         }
     }
 }
