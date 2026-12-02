@@ -30,7 +30,7 @@ namespace Museum
                         Pause();
                         break;
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowInsuranceTable();
                         Pause();
                         break;
                     case "3":
@@ -70,6 +70,23 @@ namespace Museum
             Console.WriteLine("  6. double — оцінна вартість");
             Console.WriteLine("  7. string — стан");
             Console.WriteLine("  8. bool   — чи виставлений");
+        }
+        static void ShowInsuranceTable()
+        {
+            double from = 1.0;   // початкова оцінна вартість (тис. грн)
+            double to = 5.0;     // кінцева оцінна вартість (тис. грн)
+            double step = 0.5;   // крок (9 рядків)
+
+            Console.WriteLine("Залежність витрат від оцінної вартості експоната:");
+            Console.WriteLine($"{"Вартість, тис.",15}{"Страхування",15}{"Фонд реставр.",15}");
+            Console.WriteLine(new string('-', 45));
+
+            for (double x = from; x <= to + 1e-9; x += step)
+            {
+                double insurance = x * 0.025 + 0.15;          // 2.5% + базовий внесок
+                double restoration = Math.Sqrt(x) * 0.35;     // нелінійний резерв на реставрацію
+                Console.WriteLine($"{x,15:F2}{insurance,15:F3}{restoration,15:F3}");
+            }
         }
     }
 }
