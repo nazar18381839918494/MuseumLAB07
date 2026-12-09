@@ -12,8 +12,19 @@ namespace Museum
             Console.InputEncoding = Encoding.UTF8;
 
             const int Capacity = 100;
+
+            // Паралельні масиви для зберігання полів сутності «Експонат»
+            int[] inventoryNumbers = new int[Capacity];
+            string[] titles = new string[Capacity];
+            string[] authors = new string[Capacity];
+            int[] creationYears = new int[Capacity];
+            int[] sectionCodes = new int[Capacity];
             double[] exhibitValues = new double[Capacity];
+            string[] conditions = new string[Capacity];
+            bool[] isExhibited = new bool[Capacity];
+
             int count = 0;
+            int nextId = 1;
 
             bool running = true;
             while (running)
@@ -40,23 +51,17 @@ namespace Museum
                         break;
 
                     case "4":
-                        if (count >= Capacity)
-                        {
-                            Console.WriteLine("Масив заповнений (максимум 100 експонатів).");
-                        }
-                        else
-                        {
-                            int itemsToAdd = ReadInt($"Скільки оцінних вартостей додати (1–{Capacity - count}): ", 1, Capacity - count);
-                            Console.WriteLine($"Значення лічильника count у Main ДО додавання: {count}");
-
-                            for (int i = 0; i < itemsToAdd; i++)
-                            {
-                                double value = ReadDouble($"Оцінна вартість експоната #{count + 1} (тис. грн, 0.1–100000): ", 0.1, 100000.0);
-                                AddValue(exhibitValues, ref count, value);
-                            }
-
-                            Console.WriteLine($"Значення лічильника count у Main ПІСЛЯ додавання: {count}");
-                        }
+                        AddExhibit(
+                            inventoryNumbers,
+                            titles,
+                            authors,
+                            creationYears,
+                            sectionCodes,
+                            exhibitValues,
+                            conditions,
+                            isExhibited,
+                            ref count,
+                            ref nextId);
                         Pause();
                         break;
 
@@ -68,7 +73,7 @@ namespace Museum
                     case "6":
                         if (count == 0)
                         {
-                            Console.WriteLine("Список оцінних вартостей порожній — видаляти нічого.");
+                            Console.WriteLine("Список експонатів порожній — видаляти нічого.");
                         }
                         else
                         {
@@ -76,7 +81,17 @@ namespace Museum
                             Console.Write($"Введіть номер запису для видалення (1–{count}): ");
                             if (int.TryParse((Console.ReadLine() ?? "").Trim(), out int number))
                             {
-                                RemoveAt(exhibitValues, ref count, number - 1);
+                                RemoveAt(
+                                    inventoryNumbers,
+                                    titles,
+                                    authors,
+                                    creationYears,
+                                    sectionCodes,
+                                    exhibitValues,
+                                    conditions,
+                                    isExhibited,
+                                    ref count,
+                                    number - 1);
                             }
                             else
                             {
@@ -147,9 +162,9 @@ namespace Museum
             Console.WriteLine("1 - довідка про систему");
             Console.WriteLine("2 - розрахунок страхування та реставрації (табулювання)");
             Console.WriteLine("3 - облік експонатів за розділами та днями");
-            Console.WriteLine("4 - додати оцінну вартість експоната");
+            Console.WriteLine("4 - додати експонат");
             Console.WriteLine("5 - показати таблицю оцінних вартостей");
-            Console.WriteLine("6 - видалити оцінну вартість за номером");
+            Console.WriteLine("6 - видалити експонат за номером");
             Console.WriteLine("7 - показати статистику оцінних вартостей");
             Console.WriteLine("8 - дослід: передавання за значенням і за посиланням");
             Console.WriteLine("0 - вихід");
@@ -171,7 +186,7 @@ namespace Museum
             Console.WriteLine("Головна сутність: Експонат (8 полів)");
             Console.WriteLine("Довідник: Розділ експозиції\n");
             Console.WriteLine("Поля сутності «Експонат»:");
-            Console.WriteLine("  1. int    - інвентарний номер");
+            Console.WriteLine("  1. int    - інвентарний номер (призначається автоматично)");
             Console.WriteLine("  2. string - назва");
             Console.WriteLine("  3. string - автор");
             Console.WriteLine("  4. int    - рік створення");
@@ -181,17 +196,48 @@ namespace Museum
             Console.WriteLine("  8. bool   - чи виставлений");
         }
 
-        // Додавання нової оцінної вартості у масив зі зміною лічильника через ref
-        static void AddValue(double[] values, ref int count, double newValue)
+        // Додавання нового експоната у паралельні масиви
+        static void AddExhibit(
+            int[] inventoryNumbers,
+            string[] titles,
+            string[] authors,
+            int[] creationYears,
+            int[] sectionCodes,
+            double[] exhibitValues,
+            string[] conditions,
+            bool[] isExhibited,
+            ref int count,
+            ref int nextId)
         {
-            if (count >= values.Length)
+            if (count >= inventoryNumbers.Length)
             {
-                Console.WriteLine("Місця більше немає.");
+                Console.WriteLine("Сховище заповнене (максимум 100 експонатів).");
                 return;
             }
 
-            values[count] = newValue;
+            // Спочатку збираємо всі поля у локальні змінні з перевіркою
+            string title = ReadText("Назва експоната: ");
+            string author = ReadText("Автор: ");
+            int year = ReadInt($"Рік створення (-3000–{DateTime.Now.Year}): ", -3000, DateTime.Now.Year);
+            int sectionCode = ReadInt("Код розділу експозиції (1–20): ", 1, 20);
+            double value = ReadDouble("Оцінна вартість (тис. грн, 0.1–100000): ", 0.1, 100000.0);
+            string condition = ReadText("Стан (наприклад, відмінний / добрий / потребує реставрації): ");
+            bool exhibited = ReadBool("Чи виставлений в експозиції (так/ні): ");
+
+            // Записуємо всі поля синхронно під індексом count
+            inventoryNumbers[count] = nextId;
+            titles[count] = title;
+            authors[count] = author;
+            creationYears[count] = year;
+            sectionCodes[count] = sectionCode;
+            exhibitValues[count] = value;
+            conditions[count] = condition;
+            isExhibited[count] = exhibited;
+
             count++;
+            nextId++;
+
+            Console.WriteLine($"Додано експонат з інвентарним номером №{inventoryNumbers[count - 1]}.");
         }
 
         // Виведення заповненої частини масиву таблицею з номерами
@@ -248,8 +294,18 @@ namespace Museum
             average = count > 0 ? sum / count : 0;
         }
 
-        // Видалення елемента за індексом зі зсувом решти елементів вліво
-        static void RemoveAt(double[] values, ref int count, int index)
+        // Видалення запису за індексом зі зсувом усіх паралельних масивів вліво
+        static void RemoveAt(
+            int[] inventoryNumbers,
+            string[] titles,
+            string[] authors,
+            int[] creationYears,
+            int[] sectionCodes,
+            double[] exhibitValues,
+            string[] conditions,
+            bool[] isExhibited,
+            ref int count,
+            int index)
         {
             if (index < 0 || index >= count)
             {
@@ -257,14 +313,31 @@ namespace Museum
                 return;
             }
 
+            int removedId = inventoryNumbers[index];
+
             for (int i = index; i < count - 1; i++)
             {
-                values[i] = values[i + 1];
+                inventoryNumbers[i] = inventoryNumbers[i + 1];
+                titles[i] = titles[i + 1];
+                authors[i] = authors[i + 1];
+                creationYears[i] = creationYears[i + 1];
+                sectionCodes[i] = sectionCodes[i + 1];
+                exhibitValues[i] = exhibitValues[i + 1];
+                conditions[i] = conditions[i + 1];
+                isExhibited[i] = isExhibited[i + 1];
             }
 
-            values[count - 1] = 0;
+            inventoryNumbers[count - 1] = 0;
+            titles[count - 1] = null;
+            authors[count - 1] = null;
+            creationYears[count - 1] = 0;
+            sectionCodes[count - 1] = 0;
+            exhibitValues[count - 1] = 0;
+            conditions[count - 1] = null;
+            isExhibited[count - 1] = false;
+
             count--;
-            Console.WriteLine($"Запис №{index + 1} видалено.");
+            Console.WriteLine($"Запис №{index + 1} (інв. №{removedId}) видалено.");
         }
 
         // Спроба змінити значимий параметр int без ref (зміна лишається всередині методу)
@@ -279,6 +352,45 @@ namespace Museum
             if (count > 0)
             {
                 values[0] += 10.0;
+            }
+        }
+
+        // Зчитування непорожнього текстового рядка
+        static string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = (Console.ReadLine() ?? "").Trim();
+
+                if (input.Length > 0)
+                {
+                    return input;
+                }
+
+                Console.WriteLine("Помилка: поле не може бути порожнім. Спробуйте ще раз.");
+            }
+        }
+
+        // Зчитування логічного значення (так/ні)
+        static bool ReadBool(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = (Console.ReadLine() ?? "").Trim().ToLower();
+
+                if (input == "так")
+                {
+                    return true;
+                }
+
+                if (input == "ні")
+                {
+                    return false;
+                }
+
+                Console.WriteLine("Помилка: введіть «так» або «ні».");
             }
         }
 
