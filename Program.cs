@@ -10,7 +10,11 @@ namespace Museum
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
-            // Тут лежить наш цикл та виконується сам код
+
+            const int Capacity = 100;
+            double[] exhibitValues = new double[Capacity];
+            int count = 0;
+
             bool running = true;
             while (running)
             {
@@ -20,17 +24,60 @@ namespace Museum
 
                 switch (choice)
                 {
-                    case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowInsuranceTable(); Pause(); break;
-                    case "3": ShowExpositionTable(); Pause(); break;
-                    case "0": running = false; break;
-                    default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
+                    case "1":
+                        ShowAbout();
+                        Pause();
+                        break;
+
+                    case "2":
+                        ShowInsuranceTable();
+                        Pause();
+                        break;
+
+                    case "3":
+                        ShowExpositionTable();
+                        Pause();
+                        break;
+
+                    case "4":
+                        if (count >= Capacity)
+                        {
+                            Console.WriteLine("Масив заповнений (максимум 100 експонатів).");
+                        }
+                        else
+                        {
+                            int itemsToAdd = ReadInt($"Скільки оцінних вартостей додати (1–{Capacity - count}): ", 1, Capacity - count);
+                            Console.WriteLine($"Значення лічильника count у Main ДО додавання: {count}");
+
+                            for (int i = 0; i < itemsToAdd; i++)
+                            {
+                                double value = ReadDouble($"Оцінна вартість експоната #{count + 1} (тис. грн, 0.1–100000): ", 0.1, 100000.0);
+                                AddValue(exhibitValues, ref count, value);
+                            }
+
+                            Console.WriteLine($"Значення лічильника count у Main ПІСЛЯ додавання: {count}");
+                        }
+                        Pause();
+                        break;
+
+                    case "5":
+                        PrintExhibitValues(exhibitValues, count);
+                        Pause();
+                        break;
+
+                    case "0":
+                        running = false;
+                        break;
+
+                    default:
+                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
+                        Pause();
+                        break;
                 }
             }
 
             Console.WriteLine("Роботу завершено.");
         }
-        // Далі ідуть методи та логіка программи
 
         // Виведення головного меню
         static void ShowMenu()
@@ -39,6 +86,8 @@ namespace Museum
             Console.WriteLine("1 - довідка про систему");
             Console.WriteLine("2 - розрахунок страхування та реставрації (табулювання)");
             Console.WriteLine("3 - облік експонатів за розділами та днями");
+            Console.WriteLine("4 - додати оцінну вартість експоната");
+            Console.WriteLine("5 - показати таблицю оцінних вартостей");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -66,6 +115,38 @@ namespace Museum
             Console.WriteLine("  6. double - оцінна вартість");
             Console.WriteLine("  7. string - стан");
             Console.WriteLine("  8. bool   - чи виставлений");
+        }
+
+        // Додавання нової оцінної вартості у масив зі зміною лічильника через ref
+        static void AddValue(double[] values, ref int count, double newValue)
+        {
+            if (count >= values.Length)
+            {
+                Console.WriteLine("Місця більше немає.");
+                return;
+            }
+
+            values[count] = newValue;
+            count++;
+        }
+
+        // Виведення заповненої частини масиву таблицею з номерами
+        static void PrintExhibitValues(double[] values, int count)
+        {
+            if (count <= 0)
+            {
+                Console.WriteLine("Список оцінних вартостей порожній.");
+                return;
+            }
+
+            Console.WriteLine("Таблиця оцінних вартостей експонатів:");
+            Console.WriteLine($"{"№",-6}{"Оцінна вартість, тис. грн",26}");
+            Console.WriteLine(new string('-', 32));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,-6}{values[i],26:F2}");
+            }
         }
 
         // Зчитування дробового числа в заданих межах
@@ -189,7 +270,6 @@ namespace Museum
             int[] colTotals = new int[cols];
             int grandTotal = 0;
 
-            // Шапка таблиці
             Console.Write($"{"Розділ \\ День",-15}");
             for (int c = 1; c <= cols; c++)
             {
@@ -198,7 +278,6 @@ namespace Museum
             Console.WriteLine($"{"Разом",10}");
             Console.WriteLine(new string('-', 15 + cols * 8 + 10));
 
-            // Основні рядки таблиці
             for (int r = 1; r <= rows; r++)
             {
                 int rowSum = 0;
@@ -216,7 +295,6 @@ namespace Museum
                 Console.WriteLine($"{rowSum,10}");
             }
 
-            // Нижній рядок підсумків
             Console.WriteLine(new string('-', 15 + cols * 8 + 10));
             Console.Write($"{"Разом",-15}");
             for (int c = 0; c < cols; c++)
