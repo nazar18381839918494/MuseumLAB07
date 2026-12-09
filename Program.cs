@@ -68,6 +68,27 @@ namespace Museum
                     case "6":
                         if (count == 0)
                         {
+                            Console.WriteLine("Список оцінних вартостей порожній — видаляти нічого.");
+                        }
+                        else
+                        {
+                            PrintExhibitValues(exhibitValues, count);
+                            Console.Write($"Введіть номер запису для видалення (1–{count}): ");
+                            if (int.TryParse((Console.ReadLine() ?? "").Trim(), out int number))
+                            {
+                                RemoveAt(exhibitValues, ref count, number - 1);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Помилка: введено не ціле число.");
+                            }
+                        }
+                        Pause();
+                        break;
+
+                    case "7":
+                        if (count == 0)
+                        {
                             Console.WriteLine("Набір порожній: неможливо обчислити статистику та максимум.");
                         }
                         else
@@ -84,7 +105,7 @@ namespace Museum
                         Pause();
                         break;
 
-                    case "7":
+                    case "8":
                         int sampleYear = 1925;
                         Console.WriteLine("=== Дослід: значимий тип (int) та посилальний (double[]) ===");
                         Console.WriteLine($"[int без ref] Рік створення ДО виклику методу:    {sampleYear}");
@@ -128,8 +149,9 @@ namespace Museum
             Console.WriteLine("3 - облік експонатів за розділами та днями");
             Console.WriteLine("4 - додати оцінну вартість експоната");
             Console.WriteLine("5 - показати таблицю оцінних вартостей");
-            Console.WriteLine("6 - показати статистику оцінних вартостей");
-            Console.WriteLine("7 - дослід: передавання за значенням і за посиланням");
+            Console.WriteLine("6 - видалити оцінну вартість за номером");
+            Console.WriteLine("7 - показати статистику оцінних вартостей");
+            Console.WriteLine("8 - дослід: передавання за значенням і за посиланням");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -224,6 +246,25 @@ namespace Museum
             }
 
             average = count > 0 ? sum / count : 0;
+        }
+
+        // Видалення елемента за індексом зі зсувом решти елементів вліво
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count)
+            {
+                Console.WriteLine("Помилка: неправильний номер запису. Змін не внесено.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+
+            values[count - 1] = 0;
+            count--;
+            Console.WriteLine($"Запис №{index + 1} видалено.");
         }
 
         // Спроба змінити значимий параметр int без ref (зміна лишається всередині методу)
