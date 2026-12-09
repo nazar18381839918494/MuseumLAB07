@@ -66,7 +66,16 @@ namespace Museum
                         break;
 
                     case "5":
-                        PrintExhibitValues(exhibitValues, count);
+                        PrintExhibitsTable(
+                            inventoryNumbers,
+                            titles,
+                            authors,
+                            creationYears,
+                            sectionCodes,
+                            exhibitValues,
+                            conditions,
+                            isExhibited,
+                            count);
                         Pause();
                         break;
 
@@ -77,8 +86,18 @@ namespace Museum
                         }
                         else
                         {
-                            PrintExhibitValues(exhibitValues, count);
-                            Console.Write($"Введіть номер запису для видалення (1–{count}): ");
+                            PrintExhibitsTable(
+                                inventoryNumbers,
+                                titles,
+                                authors,
+                                creationYears,
+                                sectionCodes,
+                                exhibitValues,
+                                conditions,
+                                isExhibited,
+                                count);
+
+                            Console.Write($"\nВведіть порядковий номер рядка для видалення (1–{count}): ");
                             if (int.TryParse((Console.ReadLine() ?? "").Trim(), out int number))
                             {
                                 RemoveAt(
@@ -130,7 +149,7 @@ namespace Museum
 
                         if (count == 0)
                         {
-                            Console.WriteLine("[double[]] Додайте хоча б один експонат у пункті 4, щоб перевірити зміну елемента масиву.");
+                            Console.WriteLine("[double[]] Додайте хоча б один експонат у пункті 4 або 9, щоб перевірити зміну елемента масиву.");
                         }
                         else
                         {
@@ -138,6 +157,21 @@ namespace Museum
                             ChangeFirstElement(exhibitValues, count);
                             Console.WriteLine($"[double[]] Перший елемент масиву ПІСЛЯ виклику методу: {exhibitValues[0]:F2} тис. грн");
                         }
+                        Pause();
+                        break;
+
+                    case "9":
+                        SeedExhibits(
+                            inventoryNumbers,
+                            titles,
+                            authors,
+                            creationYears,
+                            sectionCodes,
+                            exhibitValues,
+                            conditions,
+                            isExhibited,
+                            ref count,
+                            ref nextId);
                         Pause();
                         break;
 
@@ -163,10 +197,11 @@ namespace Museum
             Console.WriteLine("2 - розрахунок страхування та реставрації (табулювання)");
             Console.WriteLine("3 - облік експонатів за розділами та днями");
             Console.WriteLine("4 - додати експонат");
-            Console.WriteLine("5 - показати таблицю оцінних вартостей");
-            Console.WriteLine("6 - видалити експонат за номером");
+            Console.WriteLine("5 - показати таблицю експонатів");
+            Console.WriteLine("6 - видалити експонат за порядковим номером");
             Console.WriteLine("7 - показати статистику оцінних вартостей");
             Console.WriteLine("8 - дослід: передавання за значенням і за посиланням");
+            Console.WriteLine("9 - заповнити сховище тестовими експонатами");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -240,23 +275,110 @@ namespace Museum
             Console.WriteLine($"Додано експонат з інвентарним номером №{inventoryNumbers[count - 1]}.");
         }
 
-        // Виведення заповненої частини масиву таблицею з номерами
-        static void PrintExhibitValues(double[] values, int count)
+        // Виведення всіх експонатів таблицею з вирівняними стовпцями
+        static void PrintExhibitsTable(
+            int[] inventoryNumbers,
+            string[] titles,
+            string[] authors,
+            int[] creationYears,
+            int[] sectionCodes,
+            double[] exhibitValues,
+            string[] conditions,
+            bool[] isExhibited,
+            int count)
         {
             if (count <= 0)
             {
-                Console.WriteLine("Список оцінних вартостей порожній.");
+                Console.WriteLine("Записів поки немає.");
                 return;
             }
 
-            Console.WriteLine("Таблиця оцінних вартостей експонатів:");
-            Console.WriteLine($"{"№",-6}{"Оцінна вартість, тис. грн",26}");
-            Console.WriteLine(new string('-', 32));
+            Console.WriteLine("Таблиця експонатів музею:");
+            Console.WriteLine(
+                $"{"Інв.№",6} {"Назва",-26} {"Автор",-20} {"Рік",6} {"Розділ",7} {"Вартість, тис.",15} {"Стан",-22} {"Виставл.",9}");
+            Console.WriteLine(new string('-', 118));
 
             for (int i = 0; i < count; i++)
             {
-                Console.WriteLine($"{i + 1,-6}{values[i],26:F2}");
+                string mark = isExhibited[i] ? "так" : "ні";
+                Console.WriteLine(
+                    $"{inventoryNumbers[i],6} {titles[i],-26} {authors[i],-20} {creationYears[i],6} {sectionCodes[i],7} {exhibitValues[i],15:F2} {conditions[i],-22} {mark,9}");
             }
+
+            Console.WriteLine($"\nЗаписів: {count}.");
+        }
+
+        // Заповнення сховища 6 готовими тестовими записами без запитань
+        static void SeedExhibits(
+            int[] inventoryNumbers,
+            string[] titles,
+            string[] authors,
+            int[] creationYears,
+            int[] sectionCodes,
+            double[] exhibitValues,
+            string[] conditions,
+            bool[] isExhibited,
+            ref int count,
+            ref int nextId)
+        {
+            string[] sampleTitles =
+            {
+                "Кобзар (першодрук)",
+                "Пектораль із Товстої Могили",
+                "Чорний квадрат",
+                "Запорожці пишуть листа",
+                "Скіфський меч акінак",
+                "Квіти на синьому тлі"
+            };
+
+            string[] sampleAuthors =
+            {
+                "Т. Шевченко",
+                "Невідомий майстер",
+                "К. Малевич",
+                "І. Рєпін",
+                "Невідомий майстер",
+                "М. Примаченко"
+            };
+
+            int[] sampleYears = { 1840, -350, 1915, 1891, -450, 1978 };
+            int[] sampleSections = { 1, 2, 3, 1, 2, 3 };
+            double[] sampleValues = { 1250.00, 8500.00, 6200.50, 4300.00, 980.75, 1540.25 };
+            string[] sampleConditions =
+            {
+                "добрий",
+                "відмінний",
+                "добрий",
+                "потребує реставрації",
+                "задовільний",
+                "відмінний"
+            };
+            bool[] sampleExhibited = { true, true, false, false, true, true };
+
+            int added = 0;
+            for (int i = 0; i < sampleTitles.Length; i++)
+            {
+                if (count >= inventoryNumbers.Length)
+                {
+                    Console.WriteLine("Сховище заповнене — частину тестових записів не додано.");
+                    break;
+                }
+
+                inventoryNumbers[count] = nextId;
+                titles[count] = sampleTitles[i];
+                authors[count] = sampleAuthors[i];
+                creationYears[count] = sampleYears[i];
+                sectionCodes[count] = sampleSections[i];
+                exhibitValues[count] = sampleValues[i];
+                conditions[count] = sampleConditions[i];
+                isExhibited[count] = sampleExhibited[i];
+
+                count++;
+                nextId++;
+                added++;
+            }
+
+            Console.WriteLine($"Додано тестових експонатів: {added}. Усього записів у сховищі: {count}.");
         }
 
         // Пошук найбільшої оцінної вартості та її індексу через out-параметри
@@ -309,7 +431,7 @@ namespace Museum
         {
             if (index < 0 || index >= count)
             {
-                Console.WriteLine("Помилка: неправильний номер запису. Змін не внесено.");
+                Console.WriteLine("Помилка: неправильний порядковий номер запису. Змін не внесено.");
                 return;
             }
 
