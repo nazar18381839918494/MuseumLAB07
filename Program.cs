@@ -65,6 +65,46 @@ namespace Museum
                         Pause();
                         break;
 
+                    case "6":
+                        if (count == 0)
+                        {
+                            Console.WriteLine("Набір порожній: неможливо обчислити статистику та максимум.");
+                        }
+                        else
+                        {
+                            Statistics(exhibitValues, count, out double totalValue, out double averageValue);
+                            FindMax(exhibitValues, count, out double maxValue, out int maxIndex);
+
+                            Console.WriteLine("=== Статистика оцінної вартості експонатів ===");
+                            Console.WriteLine($"Кількість експонатів:      {count}");
+                            Console.WriteLine($"Сумарна оцінна вартість:   {totalValue:F2} тис. грн");
+                            Console.WriteLine($"Середня оцінна вартість:   {averageValue:F2} тис. грн");
+                            Console.WriteLine($"Найдорожчий експонат:      №{maxIndex + 1} ({maxValue:F2} тис. грн)");
+                        }
+                        Pause();
+                        break;
+
+                    case "7":
+                        int sampleYear = 1925;
+                        Console.WriteLine("=== Дослід: значимий тип (int) та посилальний (double[]) ===");
+                        Console.WriteLine($"[int без ref] Рік створення ДО виклику методу:    {sampleYear}");
+                        TryChangeInt(sampleYear);
+                        Console.WriteLine($"[int без ref] Рік створення ПІСЛЯ виклику методу: {sampleYear}");
+                        Console.WriteLine();
+
+                        if (count == 0)
+                        {
+                            Console.WriteLine("[double[]] Додайте хоча б один експонат у пункті 4, щоб перевірити зміну елемента масиву.");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"[double[]] Перший елемент масиву ДО виклику методу:    {exhibitValues[0]:F2} тис. грн");
+                            ChangeFirstElement(exhibitValues, count);
+                            Console.WriteLine($"[double[]] Перший елемент масиву ПІСЛЯ виклику методу: {exhibitValues[0]:F2} тис. грн");
+                        }
+                        Pause();
+                        break;
+
                     case "0":
                         running = false;
                         break;
@@ -88,6 +128,8 @@ namespace Museum
             Console.WriteLine("3 - облік експонатів за розділами та днями");
             Console.WriteLine("4 - додати оцінну вартість експоната");
             Console.WriteLine("5 - показати таблицю оцінних вартостей");
+            Console.WriteLine("6 - показати статистику оцінних вартостей");
+            Console.WriteLine("7 - дослід: передавання за значенням і за посиланням");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -146,6 +188,56 @@ namespace Museum
             for (int i = 0; i < count; i++)
             {
                 Console.WriteLine($"{i + 1,-6}{values[i],26:F2}");
+            }
+        }
+
+        // Пошук найбільшої оцінної вартості та її індексу через out-параметри
+        static void FindMax(double[] values, int count, out double maxValue, out int maxIndex)
+        {
+            if (count <= 0)
+            {
+                maxValue = 0;
+                maxIndex = -1;
+                return;
+            }
+
+            maxValue = values[0];
+            maxIndex = 0;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > maxValue)
+                {
+                    maxValue = values[i];
+                    maxIndex = i;
+                }
+            }
+        }
+
+        // Обчислення сумарної та середньої оцінної вартості через out-параметри
+        static void Statistics(double[] values, int count, out double sum, out double average)
+        {
+            sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+
+            average = count > 0 ? sum / count : 0;
+        }
+
+        // Спроба змінити значимий параметр int без ref (зміна лишається всередині методу)
+        static void TryChangeInt(int year)
+        {
+            year += 100;
+        }
+
+        // Зміна елемента масиву (посилальний тип — зміна зберігається у Main)
+        static void ChangeFirstElement(double[] values, int count)
+        {
+            if (count > 0)
+            {
+                values[0] += 10.0;
             }
         }
 
