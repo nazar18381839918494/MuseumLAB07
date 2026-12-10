@@ -76,6 +76,22 @@ namespace Museum
                             conditions,
                             isExhibited,
                             count);
+
+                        if (count > 0)
+                        {
+                            double totalValue = CalculateTotalValue(exhibitValues, count);
+                            int[] uniqueSections = new int[Capacity];
+                            int[] sectionCounts = new int[Capacity];
+                            int uniqueCount = CalculateSectionDistribution(sectionCodes, count, uniqueSections, sectionCounts);
+
+                            Console.WriteLine($"\nСумарна оцінна вартість: {totalValue:F2} тис. грн");
+                            Console.WriteLine("Розподіл експонатів за розділами:");
+                            for (int i = 0; i < uniqueCount; i++)
+                            {
+                                Console.WriteLine($"  Розділ {uniqueSections[i]}: {sectionCounts[i]} шт.");
+                            }
+                        }
+
                         Pause();
                         break;
 
@@ -134,7 +150,7 @@ namespace Museum
                             Console.WriteLine($"Кількість експонатів:      {count}");
                             Console.WriteLine($"Сумарна оцінна вартість:   {totalValue:F2} тис. грн");
                             Console.WriteLine($"Середня оцінна вартість:   {averageValue:F2} тис. грн");
-                            Console.WriteLine($"Найдорожчий експонат:      №{maxIndex + 1} ({maxValue:F2} тис. грн)");
+                            Console.WriteLine($"Найдорожчий експонат:      інв. №{inventoryNumbers[maxIndex]} «{titles[maxIndex]}» ({maxValue:F2} тис. грн)");
                         }
                         Pause();
                         break;
@@ -197,7 +213,7 @@ namespace Museum
             Console.WriteLine("2 - розрахунок страхування та реставрації (табулювання)");
             Console.WriteLine("3 - облік експонатів за розділами та днями");
             Console.WriteLine("4 - додати експонат");
-            Console.WriteLine("5 - показати таблицю експонатів");
+            Console.WriteLine("5 - показати таблицю експонатів і підсумки");
             Console.WriteLine("6 - видалити експонат за порядковим номером");
             Console.WriteLine("7 - показати статистику оцінних вартостей");
             Console.WriteLine("8 - дослід: передавання за значенням і за посиланням");
@@ -306,6 +322,62 @@ namespace Museum
             }
 
             Console.WriteLine($"\nЗаписів: {count}.");
+        }
+
+        // Обчислення сумарної оцінної вартості експонатів (нічого не виводить)
+        static double CalculateTotalValue(double[] values, int count)
+        {
+            if (count <= 0)
+            {
+                return 0.0;
+            }
+
+            double sum = 0.0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+
+            return sum;
+        }
+
+        // Обчислення розподілу експонатів за розділами на фіксованих масивах (нічого не виводить)
+        static int CalculateSectionDistribution(int[] sectionCodes, int count, int[] uniqueSections, int[] sectionCounts)
+        {
+            if (count <= 0)
+            {
+                return 0;
+            }
+
+            int uniqueCount = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                int code = sectionCodes[i];
+                int foundIndex = -1;
+
+                for (int j = 0; j < uniqueCount; j++)
+                {
+                    if (uniqueSections[j] == code)
+                    {
+                        foundIndex = j;
+                        break;
+                    }
+                }
+
+                if (foundIndex >= 0)
+                {
+                    sectionCounts[foundIndex]++;
+                }
+                else
+                {
+                    uniqueSections[uniqueCount] = code;
+                    sectionCounts[uniqueCount] = 1;
+                    uniqueCount++;
+                }
+            }
+
+            return uniqueCount;
         }
 
         // Заповнення сховища 6 готовими тестовими записами без запитань
